@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三国武将武林大会 - 32强淘汰赛</title>
+<style>
+:root {
+  --bg: #1a0a0a;
+  --gold: #d4a745;
+  --gold-light: #f0d078;
+  --red: #b5343a;
+  --red-dark: #7a1f23;
+  --cream: #f5e6c8;
+  --dark: #0d0505;
+  --panel-bg: #1e1010;
+  --border: #5a3a2a;
+  --text: #e8d5b0;
+  --hp-green: #4caf50;
+  --hp-yellow: #ffc107;
+  --hp-red: #f44336;
+  --atk-color: #ff6d3a;
+  --skill-color: #ffd700;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg);
+  background-image:
+    radial-gradient(ellipse at center, #2a1010 0%, #0d0505 70%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 L35 25 L55 30 L35 35 L30 55 L25 35 L5 30 L25 25 Z' fill='%23d4a74508'/%3E%3C/svg%3E");
+  font-family: 'SimSun', 'STSong', 'Songti SC', 'KaiTi', 'STKaiti', '楷体', 'Noto Serif SC', serif;
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+/* ========== HEADER ========== */
+.header {
+  text-align: center;
+  padding: 16px 20px 8px;
+  background: linear-gradient(180deg, #2a1010 0%, #1a0808 100%);
+  border-bottom: 3px double var(--gold);
+  position: relative;
+}
+.header::before, .header::after {
+  content: '⚔';
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 28px;
+  color: var(--gold);
+  animation: swordGlow 1.5s ease-in-out infinite alternate;
+}
+.header::before { left: 8%; animation-delay: 0s; }
+.header::after { right: 8%; animation-delay: 0.75s; }
+@keyframes swordGlow {
+  0% { opacity: 0.4; text-shadow: 0 0 5px var(--gold); }
+  100% { opacity: 1; text-shadow: 0 0 20px var(--gold-light), 0 0 40px var(--gold); }
+}
+.header h1 {
+  font-size: 2.2em;
+  letter-spacing: 6px;
+  background: linear-gradient(180deg, #f0d078 0%, #d4a745 40%, #9a6d20 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: bold;
+  text-shadow: none;
+  margin-bottom: 4px;
+}
+.header .subtitle {
+  font-size: 0.95em;
+  color: #c9a050;
+  letter-spacing: 3px;
+}
+
+/* ========== MAIN LAYOUT ========== */
+.main-container {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+  height: calc(100vh - 200px);
+  min-height: 500px;
+}
+
+/* ========== BRACKET PANEL ========== */
+.bracket-panel {
+  flex: 1;
+  min-width: 380px;
+  max-width: 520px;
+  background: var(--panel-bg);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+}
+.bracket-panel h3 {
+  text-align: center;
+  color: var(--gold);
+  font-size: 1.1em;
+  letter-spacing: 3px;
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--panel-bg);
+  z-index: 2;
+}
+.bracket-round {
+  margin-bottom: 6px;
+}
+.bracket-round-title {
+  font-size: 0.8em;
+  color: var(--gold-light);
+  letter-spacing: 2px;
+  padding: 4px 8px;
+  background: rgba(180, 120, 40, 0.15);
+  border-radius: 4px;
+  margin-bottom: 4px;
+  text-align: center;
+}
+.bracket-match {
+  display: flex;
+  align-items: center;
+  padding: 5px 8px;
+  margin: 2px 0;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 1px solid transparent;
+  font-size: 0.82em;
+  gap: 6px;
+}
+.bracket-match:hover {
+  background: rgba(200,150,50,0.12);
+  border-color: var(--border);
+}
+.bracket-match.current {
+  background: rgba(200,150,50,0.2);
+  border-color: var(--gold);
+  animation: pulseMatch 1.5s ease-in-out infinite;
+}
+.bracket-match.completed {
+  opacity: 0.85;
+}
+.bracket-match .m-num {
+  color: #886633;
+  font-size: 0.7em;
+  min-width: 22px;
+  text-align: center;
+}
+.bracket-match .m-players {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.bracket-match .m-player {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-size: 0.78em;
+}
+.bracket-match .m-player.winner {
+  color: var(--gold-light);
+  font-weight: bold;
+}
+.bracket-match .m-player.loser {
+  color: #887766;
+  text-decoration: line-through;
+}
+.bracket-match .m-player.pending {
+  color: #998877;
+}
+.bracket-match .m-vs {
+  font-size: 0.65em;
+  color: #665544;
+  text-align: center;
+}
+.bracket-match .m-score {
+  font-size: 0.7em;
+  color: #aa9966;
+  min-width: 20px;
+  text-align: right;
+}
+
+@keyframes pulseMatch {
+  0%, 100% { box-shadow: 0 0 5px rgba(212,167,69,0.3); }
+  50% { box-shadow: 0 0 15px rgba(212,167,69,0.6); }
+}
+
+/* ========== BATTLE PANEL ========== */
+.battle-panel {
+  flex: 2;
+  min-width: 500px;
+  background: var(--panel-bg);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.5);
+}
+.battle-arena {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+/* Round info */
+.round-info {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1em;
+  color: var(--gold);
+  letter-spacing: 3px;
+  background: rgba(0,0,0,0.5);
+  padding: 4px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  z-index: 5;
+}
+
+/* Timer */
+.timer-display {
+  position: absolute;
+  top: 12px;
+  right: 16px;
+  font-size: 1.8em;
+  font-weight: bold;
+  color: var(--gold-light);
+  z-index: 5;
+  font-family: 'Courier New', monospace;
+  background: rgba(0,0,0,0.5);
+  padding: 2px 10px;
+  border-radius: 8px;
+}
+.timer-display.urgent {
+  color: #ff4444;
+  animation: blink 0.5s ease-in-out infinite;
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+/* Fighters */
+.fighters-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  width: 100%;
+  padding: 20px;
+}
+.fighter {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.1s;
+}
+.fighter.hit {
+  animation: shake 0.3s ease-out;
+}
+.fighter.attacking {
+  animation: lunge 0.25s ease-out;
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+@keyframes lunge {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.fighter-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.4em;
+  font-weight: bold;
+  border: 3px solid var(--border);
+  background: radial-gradient(circle, #3a2020 0%, #1a0a0a 100%);
+  color: var(--cream);
+  transition: all 0.3s;
+  position: relative;
+}
+.fighter-avatar.p1 { border-color: #c44; box-shadow: 0 0 15px rgba(200,60,60,0.3); }
+.fighter-avatar.p2 { border-color: #48b; box-shadow: 0 0 15px rgba(60,100,200,0.3); }
+.fighter-avatar.flash-attack {
+  box-shadow: 0 0 40px rgba(255,200,50,0.9), 0 0 80px rgba(255,150,0,0.5) !important;
+  border-color: #ffcc00 !important;
+}
+.fighter-avatar.flash-hit {
+  box-shadow: 0 0 30px rgba(255,50,50,0.8) !important;
+  border-color: #ff3333 !important;
+}
+.fighter-name {
+  font-size: 1.2em;
+  font-weight: bold;
+  color: var(--cream);
+  letter-spacing: 2px;
+}
+.fighter-title {
+  font-size: 0.7em;
+  color: #aa9977;
+  letter-spacing: 1px;
+}
+.fighter-hp-bar-outer {
+  width: 180px;
+  height: 14px;
+  background: #2a1515;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  overflow: hidden;
+  position: relative;
+}
+.fighter-hp-bar-inner {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.3s ease-out;
+}
+.fighter-hp-bar-inner.p1 { background: linear-gradient(90deg, #e53935, #ff6f60); }
+.fighter-hp-bar-inner.p2 { background: linear-gradient(90deg, #1e88e5, #42a5f5); }
+.fighter-hp-text {
+  font-size: 0.7em;
+  color: #ccbb99;
+  font-weight: bold;
+}
+
+/* VS badge */
+.vs-badge {
+  font-size: 1.6em;
+  font-weight: bold;
+  color: var(--gold);
+  text-shadow: 0 0 10px rgba(212,167,69,0.6);
+  letter-spacing: 2px;
+  animation: vsPulse 2s ease-in-out infinite;
+}
+@keyframes vsPulse {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+/* Skill display */
+.skill-display {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  font-size: 1.8em;
+  font-weight: bold;
+  color: var(--skill-color);
+  letter-spacing: 4px;
+  text-shadow: 0 0 20px rgba(255,215,0,0.8), 2px 2px 4px rgba(0,0,0,0.8);
+  pointer-events: none;
+  z-index: 10;
+  white-space: nowrap;
+  transition: none;
+}
+.skill-display.show {
+  animation: skillPopup 1.2s ease-out forwards;
+}
+@keyframes skillPopup {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  15% { transform: translate(-50%, -50%) scale(1.3); opacity: 1; }
+  30% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  80% { transform: translate(-50%, -60%) scale(1); opacity: 0.8; }
+  100% { transform: translate(-50%, -80%) scale(0.8); opacity: 0; }
+}
+
+/* Damage number */
+.damage-num {
+  position: absolute;
+  font-size: 1.4em;
+  font-weight: bold;
+  color: #ff4444;
+  text-shadow: 0 0 8px rgba(255,0,0,0.6);
+  pointer-events: none;
+  z-index: 11;
+  animation: dmgFloat 1s ease-out forwards;
+}
+@keyframes dmgFloat {
+  0% { transform: translateY(0) scale(0.5); opacity: 1; }
+  30% { transform: translateY(-25px) scale(1.3); opacity: 1; }
+  100% { transform: translateY(-65px) scale(0.8); opacity: 0; }
+}
+
+/* Result overlay */
+.result-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  gap: 15px;
+}
+.result-overlay.hidden { display: none; }
+.result-winner {
+  font-size: 2em;
+  color: var(--gold-light);
+  letter-spacing: 4px;
+  font-weight: bold;
+  animation: winnerReveal 0.6s ease-out;
+}
+@keyframes winnerReveal {
+  0% { transform: scale(0.2); opacity: 0; }
+  70% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.result-detail {
+  font-size: 1em;
+  color: #ccbb99;
+  letter-spacing: 2px;
+}
+
+/* ========== INFO PANEL ========== */
+.info-panel {
+  flex: 0.8;
+  min-width: 200px;
+  max-width: 280px;
+  background: var(--panel-bg);
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+}
+.info-panel h3 {
+  text-align: center;
+  color: var(--gold);
+  font-size: 1em;
+  letter-spacing: 2px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 6px;
+}
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8em;
+  padding: 3px 6px;
+  background: rgba(0,0,0,0.2);
+  border-radius: 3px;
+}
+.stat-row .stat-label { color: #aa9977; }
+.stat-row .stat-value { color: var(--gold-light); font-weight: bold; }
+.log-list {
+  flex: 1;
+  overflow-y: auto;
+  font-size: 0.7em;
+  max-height: 200px;
+}
+.log-item {
+  padding: 2px 4px;
+  border-bottom: 1px solid rgba(100,70,40,0.3);
+  color: #998877;
+  font-size: 0.7em;
+}
+.log-item.highlight {
+  color: var(--gold-light);
+}
+
+/* ========== CONTROLS ========== */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 10px 20px;
+  background: #1a0808;
+  border-top: 2px solid var(--border);
+  flex-wrap: wrap;
+}
+.btn {
+  padding: 10px 22px;
+  font-size: 0.95em;
+  font-family: inherit;
+  letter-spacing: 2px;
+  cursor: pointer;
+  border: 2px solid var(--gold);
+  background: linear-gradient(180deg, #3a2020 0%, #2a1010 100%);
+  color: var(--gold-light);
+  border-radius: 6px;
+  transition: all 0.25s;
+  font-weight: bold;
+}
+.btn:hover {
+  background: linear-gradient(180deg, #4a3030 0%, #3a2020 100%);
+  box-shadow: 0 0 15px rgba(212,167,69,0.4);
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: scale(0.96);
+}
+.btn.primary {
+  background: linear-gradient(180deg, #8b2020 0%, #5a1010 100%);
+  border-color: #e06040;
+  font-size: 1.05em;
+}
+.btn.small {
+  padding: 6px 14px;
+  font-size: 0.8em;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.speed-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.speed-group span {
+  color: #aa9977;
+  font-size: 0.75em;
+  letter-spacing: 1px;
+}
+.speed-btn {
+  padding: 6px 12px;
+  font-size: 0.75em;
+  font-family: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: #1a0a0a;
+  color: #998877;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+.speed-btn.active {
+  background: var(--gold);
+  color: #1a0a0a;
+  border-color: var(--gold-light);
+  font-weight: bold;
+}
+.speed-btn:hover { border-color: var(--gold); color: var(--gold-light); }
+
+/* ========== CHAMPION OVERLAY ========== */
+.champion-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.champion-overlay.hidden { display: none; }
+.champion-title {
+  font-size: 1.5em;
+  color: var(--gold);
+  letter-spacing: 6px;
+}
+.champion-name {
+  font-size: 3.5em;
+  font-weight: bold;
+  letter-spacing: 8px;
+  background: linear-gradient(180deg, #ffd700 0%, #f0a000 40%, #c07000 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: champGlow 0.8s ease-in-out infinite alternate;
+}
+@keyframes champGlow {
+  0% { filter: brightness(1); }
+  100% { filter: brightness(1.4); }
+}
+.champion-subtitle {
+  font-size: 1em;
+  color: #ccbb99;
+  letter-spacing: 3px;
+}
+.champion-avatar {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  border: 4px solid var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3.5em;
+  background: radial-gradient(circle, #4a3020 0%, #1a0a0a 100%);
+  box-shadow: 0 0 50px rgba(212,167,69,0.6);
+}
+
+/* ========== SCROLLBAR ========== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #1a0a0a; border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #7a4a30; }
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 1100px) {
+  .main-container { flex-direction: column; height: auto; }
+  .bracket-panel { max-width: none; min-width: auto; max-height: 300px; }
+  .battle-panel { min-width: auto; min-height: 400px; flex: none; }
+  .info-panel { max-width: none; min-width: auto; max-height: 200px; flex: none; }
+  .fighters-row { gap: 20px; }
+  .fighter-avatar { width: 60px; height: 60px; font-size: 1.6em; }
+  .fighter-hp-bar-outer { width: 120px; }
+  .fighter-name { font-size: 1em; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>三国武将武林大会</h1>
+  <div class="subtitle">三十二强淘汰赛 · 天下第一武道会</div>
+</div>
+
+<div class="main-container">
+  <!-- 对阵表 -->
+  <div class="bracket-panel" id="bracketPanel">
+    <h3>🏆 淘汰赛对阵表</h3>
+    <div id="bracketContent"></div>
+  </div>
+
+  <!-- 战斗区域 -->
+  <div class="battle-panel" id="battlePanel">
+    <div class="battle-arena" id="battleArena">
+      <div class="round-info" id="roundInfo">—— 准备开始 ——</div>
+      <div class="timer-display" id="timerDisplay">1:00</div>
+      <div class="skill-display" id="skillDisplay"></div>
+      <div class="fighters-row">
+        <div class="fighter" id="fighter1">
+          <div class="fighter-avatar p1" id="avatar1">吕</div>
+          <div class="fighter-name" id="name1">吕布</div>
+          <div class="fighter-title" id="title1">天下无双</div>
+          <div class="fighter-hp-bar-outer">
+            <div class="fighter-hp-bar-inner p1" id="hpBar1" style="width:100%"></div>
+          </div>
+          <div class="fighter-hp-text" id="hpText1">100 / 100</div>
+        </div>
+        <div class="vs-badge">⚔ VS ⚔</div>
+        <div class="fighter" id="fighter2">
+          <div class="fighter-avatar p2" id="avatar2">关</div>
+          <div class="fighter-name" id="name2">关羽</div>
+          <div class="fighter-title" id="title2">威震华夏</div>
+          <div class="fighter-hp-bar-outer">
+            <div class="fighter-hp-bar-inner p2" id="hpBar2" style="width:100%"></div>
+          </div>
+          <div class="fighter-hp-text" id="hpText2">100 / 100</div>
+        </div>
+      </div>
+      <div class="result-overlay hidden" id="resultOverlay">
+        <div class="result-winner" id="resultWinner"></div>
+        <div class="result-detail" id="resultDetail"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 信息面板 -->
+  <div class="info-panel" id="infoPanel">
+    <h3>📋 战况信息</h3>
+    <div class="stat-row"><span class="stat-label">当前轮次</span><span class="stat-value" id="statRound">第1轮</span></div>
+    <div class="stat-row"><span class="stat-label">当前比赛</span><span class="stat-value" id="statMatch">-</span></div>
+    <div class="stat-row"><span class="stat-label">已完成</span><span class="stat-value" id="statCompleted">0 / 31</span></div>
+    <div class="stat-row"><span class="stat-label">比赛速度</span><span class="stat-value" id="statSpeed">1x</span></div>
+    <h3 style="margin-top:8px;">📜 比赛日志</h3>
+    <div class="log-list" id="logList"></div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn primary" id="btnStart" onclick="startTournament()">⚔ 开始锦标赛</button>
+  <button class="btn" id="btnSkip" onclick="skipMatch()" disabled>⏭ 跳过比赛</button>
+  <button class="btn small" id="btnReset" onclick="resetTournament()">🔄 重置</button>
+  <div class="speed-group">
+    <span>速度:</span>
+    <button class="speed-btn" data-speed="1" onclick="setSpeed(1)">1x</button>
+    <button class="speed-btn" data-speed="2" onclick="setSpeed(2)">2x</button>
+    <button class="speed-btn" data-speed="4" onclick="setSpeed(4)">4x</button>
+    <button class="speed-btn" data-speed="8" onclick="setSpeed(8)">8x</button>
+    <button class="speed-btn" data-speed="16" onclick="setSpeed(16)">16x</button>
+  </div>
+</div>
+
+<div class="champion-overlay hidden" id="championOverlay">
+  <div class="champion-title">🏆 天下第一武道会 · 冠军 🏆</div>
+  <div class="champion-avatar" id="championAvatar"></div>
+  <div class="champion-name" id="championName"></div>
+  <div class="champion-subtitle" id="championSubtitle"></div>
+  <button class="btn primary" onclick="resetTournament()" style="margin-top:10px;">🔄 重新开始</button>
+</div>
+
+<script>
+// ==================== 武将数据 ====================
+const WARRIORS = [
+  { id: 1,  name: '吕布',  title: '天下无双', avatar: '吕', skills: ['天下无双','战神降世','辕门射戟','方天画戟'] },
+  { id: 2,  name: '关羽',  title: '威震华夏', avatar: '关', skills: ['青龙偃月','过五关斩六将','千里单骑','义薄云天'] },
+  { id: 3,  name: '张飞',  title: '万人之敌', avatar: '张', skills: ['当阳断桥','雷霆怒吼','丈八蛇矛','万夫莫敌'] },
+  { id: 4,  name: '赵云',  title: '一身是胆', avatar: '赵', skills: ['七进七出','单骑救主','龙胆虎威','枪出如龙'] },
+  { id: 5,  name: '马超',  title: '锦马超',   avatar: '马', skills: ['西凉铁骑','神威天将','银枪白马','势如破竹'] },
+  { id: 6,  name: '典韦',  title: '古之恶来', avatar: '典', skills: ['双戟无敌','恶来降世','金刚怒目','力拔山河'] },
+  { id: 7,  name: '许褚',  title: '虎痴',     avatar: '许', skills: ['虎痴裂地','裸衣战将','力能扛鼎','猛虎下山'] },
+  { id: 8,  name: '黄忠',  title: '老当益壮', avatar: '黄', skills: ['百步穿杨','老将雄风','神射无敌','箭无虚发'] },
+  { id: 9,  name: '文丑',  title: '河北上将', avatar: '文', skills: ['横扫千军','雷霆万钧','狂风暴雨','排山倒海'] },
+  { id: 10, name: '颜良',  title: '勇冠三军', avatar: '颜', skills: ['力劈华山','霸王举鼎','锐不可当','天崩地裂'] },
+  { id: 11, name: '庞德',  title: '白马将军', avatar: '庞', skills: ['白马银枪','决死一战','流星赶月','石破天惊'] },
+  { id: 12, name: '孙策',  title: '小霸王',   avatar: '孙', skills: ['霸王再世','横扫江东','千军辟易','气吞山河'] },
+  { id: 13, name: '太史慈',title: '信义笃烈', avatar: '太', skills: ['百发百中','单骑突围','铁骑突出','风卷残云'] },
+  { id: 14, name: '夏侯惇',title: '刚烈无双', avatar: '惇', skills: ['啖睛猛将','刚烈不屈','破釜沉舟','电闪雷鸣'] },
+  { id: 15, name: '夏侯渊',title: '神行将军', avatar: '渊', skills: ['神行千里','疾风迅雷','奔袭如风','虎步关右'] },
+  { id: 16, name: '张辽',  title: '威震逍遥', avatar: '辽', skills: ['威震逍遥','八百破万','奇袭猛将','声东击西'] },
+  { id: 17, name: '徐晃',  title: '不动如山', avatar: '徐', skills: ['不动如山','大斧开天','稳如磐石','力战不退'] },
+  { id: 18, name: '甘宁',  title: '锦帆贼',   avatar: '甘', skills: ['锦帆破浪','百骑劫营','蛟龙出海','劈波斩浪'] },
+  { id: 19, name: '周泰',  title: '九死一生', avatar: '周', skills: ['身被百创','不死金刚','浴血奋战','铁壁铜墙'] },
+  { id: 20, name: '魏延',  title: '勇猛精进', avatar: '魏', skills: ['勇冠三军','奇袭子午','大刀阔斧','锐不可当'] },
+  { id: 21, name: '张郃',  title: '巧变无双', avatar: '郃', skills: ['巧变如神','机变无双','烈火焚天','游龙惊鸿'] },
+  { id: 22, name: '华雄',  title: '西凉猛将', avatar: '华', skills: ['西凉铁骑','连斩四将','猛将无双','虎啸山林'] },
+  { id: 23, name: '曹彰',  title: '黄须儿',   avatar: '彰', skills: ['黄须虎将','力搏猛兽','横扫千军','勇不可当'] },
+  { id: 24, name: '文鸯',  title: '万人敌',   avatar: '鸯', skills: ['单骑退敌','勇武绝世','七进七出','龙腾虎跃'] },
+  { id: 25, name: '姜维',  title: '麒麟儿',   avatar: '姜', skills: ['麒麟降世','文武双全','九伐中原','智勇兼备'] },
+  { id: 26, name: '邓艾',  title: '奇袭将军', avatar: '邓', skills: ['偷渡阴平','奇袭灭蜀','神兵天降','出其不意'] },
+  { id: 27, name: '吕蒙',  title: '白衣渡江', avatar: '吕', skills: ['白衣渡江','刮目相看','奇袭荆州','智取三郡'] },
+  { id: 28, name: '陆逊',  title: '火烧连营', avatar: '陆', skills: ['火烧连营','儒将之威','运筹帷幄','烈火燎原'] },
+  { id: 29, name: '周瑜',  title: '美周郎',   avatar: '周', skills: ['赤壁火攻','羽扇纶巾','谈笑破敌','东风助阵'] },
+  { id: 30, name: '曹仁',  title: '铁壁将军', avatar: '曹', skills: ['铁壁铜墙','固若金汤','坚守不退','不动如山'] },
+  { id: 31, name: '黄盖',  title: '苦肉计',   avatar: '黄', skills: ['苦肉诈降','老当益壮','赤壁先锋','火船冲锋'] },
+  { id: 32, name: '程普',  title: '老将之威', avatar: '程', skills: ['铁脊蛇矛','老将雄风','辅佐三朝','稳如泰山'] },
+];
+
+// ==================== 通用技能池 ====================
+const COMMON_SKILLS = [
+  '万夫莫敌','横扫千军','力劈华山','雷霆万钧','排山倒海','风卷残云',
+  '电闪雷鸣','泰山压顶','猛虎下山','蛟龙出海','天崩地裂','石破天惊',
+  '气吞山河','霸王举鼎','狂风暴雨','千军辟易','一击必杀','怒斩苍穹',
+  '破釜沉舟','铁骑突出','流星赶月','劈波斩浪','势如破竹','锐不可当',
+  '龙腾虎跃','日月无光','天摇地动','血战八方','烈火焚天',
+];
+
+// ==================== 比赛结构 ====================
+// 种子对阵：32强淘汰赛标准对阵 (种子1vs32, 16vs17, 8vs25, 9vs24, 4vs29, 13vs20, 5vs28, 12vs21, ...)
+const SEED_MATCHUPS = [
+  [1,32], [16,17], [8,25], [9,24], [4,29], [13,20], [5,28], [12,21],
+  [2,31], [15,18], [7,26], [10,23], [3,30], [14,19], [6,27], [11,22],
+];
+
+const ROUND_NAMES = ['32进16', '16进8', '8进4', '半决赛', '决赛'];
+const ROUND_MATCH_COUNT = [16, 8, 4, 2, 1];
+
+// 全局状态
+let allMatches = [];        // 所有轮次的所有比赛
+let currentMatchIndex = -1;
+let currentRoundIndex = 0;
+let matchInRoundIndex = 0;
+let isBattleRunning = false;
+let battleInterval = null;
+let battleTimerSec = 60;
+let battleTimeLeft = 60;
+let gameSpeed = 1;
+let warrior1 = null;
+let warrior2 = null;
+let hp1 = 100;
+let hp2 = 100;
+let atkCooldown1 = 0;
+let atkCooldown2 = 0;
+let tournamentCompleted = false;
+let logEntries = [];
+
+// ==================== 初始化 ====================
+function initTournament() {
+  allMatches = [];
+  // 构建所有轮次的比赛
+  let currentSeeds = SEED_MATCHUPS.map(([s1, s2]) => [s1, s2]); // 第一轮16场比赛
+  
+  for (let round = 0; round < 5; round++) {
+    let roundMatches = [];
+    for (let i = 0; i < currentSeeds.length; i++) {
+      roundMatches.push({
+        round: round,
+        matchIndex: i,
+        seed1: currentSeeds[i][0],
+        seed2: currentSeeds[i][1],
+        warrior1Id: null,
+        warrior2Id: null,
+        winnerId: null,
+        scores: null,
+        completed: false,
+      });
+    }
+    allMatches.push(roundMatches);
+    // 下一轮的对阵：本轮胜者两两配对
+    if (round < 4) {
+      let nextSeeds = [];
+      for (let i = 0; i < roundMatches.length; i += 2) {
+        nextSeeds.push([roundMatches[i].seed1, roundMatches[i+1].seed1]); // 占位
+      }
+      currentSeeds = nextSeeds;
+    }
+  }
+  
+  // 填充第一轮的武将ID（按种子）
+  for (let m of allMatches[0]) {
+    m.warrior1Id = m.seed1;
+    m.warrior2Id = m.seed2;
+  }
+  
+  currentMatchIndex = 0;
+  currentRoundIndex = 0;
+  matchInRoundIndex = 0;
+  tournamentCompleted = false;
+  logEntries = [];
+  
+  renderBracket();
+  updateStats();
+  resetBattleUI();
+  document.getElementById('roundInfo').textContent = '—— 准备开始 ——';
+  document.getElementById('btnStart').disabled = false;
+  document.getElementById('btnSkip').disabled = true;
+  document.getElementById('championOverlay').classList.add('hidden');
+  document.getElementById('resultOverlay').classList.add('hidden');
+  document.getElementById('logList').innerHTML = '';
+}
+
+function getWarriorById(id) {
+  return WARRIORS.find(w => w.id === id);
+}
+
+// ==================== 对阵表渲染 ====================
+function renderBracket() {
+  const container = document.getElementById('bracketContent');
+  let html = '';
+  
+  for (let round = 0; round < allMatches.length; round++) {
+    const matches = allMatches[round];
+    html += `<div class="bracket-round"><div class="bracket-round-title">🏅 ${ROUND_NAMES[round]} (${matches.length}场)</div>`;
+    
+    for (let i = 0; i < matches.length; i++) {
+      const m = matches[i];
+      const w1 = m.warrior1Id ? getWarriorById(m.warrior1Id) : null;
+      const w2 = m.warrior2Id ? getWarriorById(m.warrior2Id) : null;
+      const globalIdx = getGlobalMatchIndex(round, i);
+      
+      let cls = 'bracket-match';
+      if (globalIdx === currentMatchIndex && !tournamentCompleted) cls += ' current';
+      if (m.completed) cls += ' completed';
+      
+      const w1cls = m.completed ? (m.winnerId === m.warrior1Id ? 'winner' : 'loser') : (w1 ? 'pending' : '');
+      const w2cls = m.completed ? (m.winnerId === m.warrior2Id ? 'winner' : 'loser') : (w2 ? 'pending' : '');
+      
+      html += `<div class="${cls}" data-round="${round}" data-match="${i}" onclick="scrollToMatch(${round},${i})">`;
+      html += `<span class="m-num">#${globalIdx + 1}</span>`;
+      html += `<div class="m-players">`;
+      html += `<span class="m-player ${w1cls}">${w1 ? w1.avatar + ' ' + w1.name : '待定'}</span>`;
+      html += `<span class="m-vs">VS</span>`;
+      html += `<span class="m-player ${w2cls}">${w2 ? w2.avatar + ' ' + w2.name : '待定'}</span>`;
+      html += `</div>`;
+      if (m.completed && m.scores) {
+        html += `<span class="m-score">${m.scores[0]}-${m.scores[1]}</span>`;
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+  }
+  
+  container.innerHTML = html;
+}
+
+function getGlobalMatchIndex(round, matchIdx) {
+  let idx = 0;
+  for (let r = 0; r < round; r++) idx += allMatches[r].length;
+  return idx + matchIdx;
+}
+
+function getCurrentMatch() {
+  if (currentRoundIndex >= allMatches.length) return null;
+  if (matchInRoundIndex >= allMatches[currentRoundIndex].length) return null;
+  return allMatches[currentRoundIndex][matchInRoundIndex];
+}
+
+function scrollToMatch(round, idx) {
+  const panel = document.getElementById('bracketPanel');
+  const el = panel.querySelector(`[data-round="${round}"][data-match="${idx}"]`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+// ==================== 战斗引擎 ====================
+function startTournament() {
+  if (isBattleRunning) return;
+  if (tournamentCompleted) return;
+  
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('btnSkip').disabled = false;
+  
+  advanceToNextMatch();
+}
+
+function advanceToNextMatch() {
+  // 找到下一个未完成的比赛
+  while (currentRoundIndex < allMatches.length) {
+    const roundMatches = allMatches[currentRoundIndex];
+    while (matchInRoundIndex < roundMatches.length) {
+      const m = roundMatches[matchInRoundIndex];
+      if (!m.completed) {
+        // 确保选手已确定
+        if (!m.warrior1Id || !m.warrior2Id) {
+          // 从上轮晋级
+          fillMatchFromPreviousRound(m);
+        }
+        if (m.warrior1Id && m.warrior2Id) {
+          currentMatchIndex = getGlobalMatchIndex(currentRoundIndex, matchInRoundIndex);
+          renderBracket();
+          updateStats();
+          startMatch(m);
+          return;
+        }
+      }
+      matchInRoundIndex++;
+    }
+    currentRoundIndex++;
+    matchInRoundIndex = 0;
+  }
+  
+  // 所有比赛完成
+  onTournamentComplete();
+}
+
+function fillMatchFromPreviousRound(m) {
+  if (currentRoundIndex === 0) return;
+  const prevRound = allMatches[currentRoundIndex - 1];
+  // 每2场前一轮比赛产生本轮的1场比赛
+  const prevMatchIdx = matchInRoundIndex * 2;
+  if (prevMatchIdx < prevRound.length && prevRound[prevMatchIdx].completed) {
+    m.warrior1Id = prevRound[prevMatchIdx].winnerId;
+  }
+  if (prevMatchIdx + 1 < prevRound.length && prevRound[prevMatchIdx + 1].completed) {
+    m.warrior2Id = prevRound[prevMatchIdx + 1].winnerId;
+  }
+}
+
+function startMatch(match) {
+  warrior1 = getWarriorById(match.warrior1Id);
+  warrior2 = getWarriorById(match.warrior2Id);
+  if (!warrior1 || !warrior2) {
+    console.error('Missing warriors for match', match);
+    matchInRoundIndex++;
+    advanceToNextMatch();
+    return;
+  }
+  
+  hp1 = 100;
+  hp2 = 100;
+  atkCooldown1 = 0;
+  atkCooldown2 = 0;
+  battleTimerSec = 60;
+  battleTimeLeft = 60;
+  isBattleRunning = true;
+  
+  // 更新UI
+  resetBattleUI();
+  document.getElementById('resultOverlay').classList.add('hidden');
+  document.getElementById('roundInfo').textContent = `${ROUND_NAMES[currentRoundIndex]} 第${matchInRoundIndex + 1}场`;
+  document.getElementById('timerDisplay').textContent = '1:00';
+  document.getElementById('timerDisplay').classList.remove('urgent');
+  
+  // 武将1
+  document.getElementById('avatar1').textContent = warrior1.avatar;
+  document.getElementById('name1').textContent = warrior1.name;
+  document.getElementById('title1').textContent = warrior1.title;
+  document.getElementById('hpBar1').style.width = '100%';
+  document.getElementById('hpText1').textContent = '100 / 100';
+  document.getElementById('hpBar1').style.background = 'linear-gradient(90deg, #e53935, #ff6f60)';
+  
+  // 武将2
+  document.getElementById('avatar2').textContent = warrior2.avatar;
+  document.getElementById('name2').textContent = warrior2.name;
+  document.getElementById('title2').textContent = warrior2.title;
+  document.getElementById('hpBar2').style.width = '100%';
+  document.getElementById('hpText2').textContent = '100 / 100';
+  document.getElementById('hpBar2').style.background = 'linear-gradient(90deg, #1e88e5, #42a5f5)';
+  
+  document.getElementById('skillDisplay').classList.remove('show');
+  document.getElementById('skillDisplay').textContent = '';
+  
+  addLog(`⚔ ${warrior1.name} VS ${warrior2.name} —— ${ROUND_NAMES[currentRoundIndex]}`);
+  
+  // 开始战斗循环
+  const tickInterval = Math.max(50, Math.floor(200 / gameSpeed)); // 基础200ms，速度越快间隔越短
+  clearInterval(battleInterval);
+  
+  const startTime = Date.now();
+  const totalBattleMs = 60000 / gameSpeed; // 实际经过的时间（根据速度调整）
+  
+  battleInterval = setInterval(() => {
+    const elapsed = Date.now() - startTime;
+    battleTimeLeft = Math.max(0, 60 - Math.floor(elapsed * gameSpeed / 1000));
+    
+    // 更新计时器
+    const mins = Math.floor(battleTimeLeft / 60);
+    const secs = battleTimeLeft % 60;
+    document.getElementById('timerDisplay').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+    if (battleTimeLeft <= 10) {
+      document.getElementById('timerDisplay').classList.add('urgent');
+    }
+    
+    // 更新冷却并攻击
+    atkCooldown1 -= 200; // 每tick减少200ms
+    atkCooldown2 -= 200;
+    
+    if (atkCooldown1 <= 0 && hp1 > 0 && hp2 > 0) {
+      performAttack(1);
+      atkCooldown1 = 600 + Math.random() * 800; // 0.6-1.4秒冷却
+    }
+    if (atkCooldown2 <= 0 && hp2 > 0 && hp1 > 0) {
+      performAttack(2);
+      atkCooldown2 = 600 + Math.random() * 800;
+    }
+    
+    // 检查比赛是否结束
+    if (hp1 <= 0 || hp2 <= 0 || battleTimeLeft <= 0) {
+      endMatch();
+    }
+  }, tickInterval);
+}
+
+function performAttack(attacker) {
+  const attackerW = attacker === 1 ? warrior1 : warrior2;
+  const defenderHp = attacker === 1 ? hp2 : hp1;
+  
+  if (defenderHp <= 0) return;
+  
+  const damage = Math.floor(Math.random() * 10) + 1;
+  const actualDmg = Math.min(damage, defenderHp);
+  
+  // 选择技能
+  let skill;
+  if (Math.random() < 0.6) {
+    // 使用武将专属技能
+    const skills = attackerW.skills;
+    skill = skills[Math.floor(Math.random() * skills.length)];
+  } else {
+    // 使用通用技能
+    skill = COMMON_SKILLS[Math.floor(Math.random() * COMMON_SKILLS.length)];
+  }
+  
+  // 更新HP
+  if (attacker === 1) {
+    hp2 -= actualDmg;
+    if (hp2 < 0) hp2 = 0;
+    // 更新UI
+    document.getElementById('hpBar2').style.width = hp2 + '%';
+    document.getElementById('hpText2').textContent = hp2 + ' / 100';
+    if (hp2 < 30) document.getElementById('hpBar2').style.background = 'linear-gradient(90deg, #f44336, #ff7961)';
+    else if (hp2 < 60) document.getElementById('hpBar2').style.background = 'linear-gradient(90deg, #ff9800, #ffb74d)';
+    
+    // 动画
+    animateHit(2);
+    showDamage('fighter2', actualDmg);
+  } else {
+    hp1 -= actualDmg;
+    if (hp1 < 0) hp1 = 0;
+    document.getElementById('hpBar1').style.width = hp1 + '%';
+    document.getElementById('hpText1').textContent = hp1 + ' / 100';
+    if (hp1 < 30) document.getElementById('hpBar1').style.background = 'linear-gradient(90deg, #f44336, #ff7961)';
+    else if (hp1 < 60) document.getElementById('hpBar1').style.background = 'linear-gradient(90deg, #ff9800, #ffb74d)';
+    
+    animateHit(1);
+    showDamage('fighter1', actualDmg);
+  }
+  
+  // 显示技能
+  showSkill(skill);
+  
+  // 攻击方动画
+  animateAttack(attacker);
+  
+  addLog(`${attackerW.name} 使出【${skill}】造成 ${actualDmg} 点伤害`);
+}
+
+function animateHit(fighterNum) {
+  const el = document.getElementById('fighter' + fighterNum);
+  const avatar = document.getElementById('avatar' + fighterNum);
+  el.classList.remove('hit');
+  avatar.classList.remove('flash-hit');
+  void el.offsetWidth;
+  el.classList.add('hit');
+  avatar.classList.add('flash-hit');
+  setTimeout(() => {
+    el.classList.remove('hit');
+    avatar.classList.remove('flash-hit');
+  }, 350);
+}
+
+function animateAttack(fighterNum) {
+  const el = document.getElementById('fighter' + fighterNum);
+  const avatar = document.getElementById('avatar' + fighterNum);
+  el.classList.remove('attacking');
+  avatar.classList.remove('flash-attack');
+  void el.offsetWidth;
+  el.classList.add('attacking');
+  avatar.classList.add('flash-attack');
+  setTimeout(() => {
+    el.classList.remove('attacking');
+    avatar.classList.remove('flash-attack');
+  }, 300);
+}
+
+function showSkill(skill) {
+  const el = document.getElementById('skillDisplay');
+  el.textContent = '【' + skill + '】';
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+}
+
+function showDamage(fighterId, dmg) {
+  const fighter = document.getElementById(fighterId);
+  const num = document.createElement('div');
+  num.className = 'damage-num';
+  num.textContent = '-' + dmg;
+  num.style.left = (Math.random() * 40 + 30) + '%';
+  num.style.top = (Math.random() * 20 + 20) + '%';
+  fighter.appendChild(num);
+  setTimeout(() => num.remove(), 1000);
+}
+
+function endMatch() {
+  clearInterval(battleInterval);
+  battleInterval = null;
+  isBattleRunning = false;
+  
+  const match = getCurrentMatch();
+  if (!match) return;
+  
+  // 判定胜负
+  let winnerId, loserId;
+  if (hp1 <= 0 && hp2 <= 0) {
+    // 同时倒下，随机判定
+    winnerId = Math.random() < 0.5 ? match.warrior1Id : match.warrior2Id;
+    loserId = winnerId === match.warrior1Id ? match.warrior2Id : match.warrior1Id;
+  } else if (hp1 <= 0) {
+    winnerId = match.warrior2Id;
+    loserId = match.warrior1Id;
+  } else if (hp2 <= 0) {
+    winnerId = match.warrior1Id;
+    loserId = match.warrior2Id;
+  } else {
+    // 时间到，HP多者胜
+    if (hp1 > hp2) { winnerId = match.warrior1Id; loserId = match.warrior2Id; }
+    else if (hp2 > hp1) { winnerId = match.warrior2Id; loserId = match.warrior1Id; }
+    else { winnerId = Math.random() < 0.5 ? match.warrior1Id : match.warrior2Id; loserId = winnerId === match.warrior1Id ? match.warrior2Id : match.warrior1Id; }
+  }
+  
+  match.winnerId = winnerId;
+  match.scores = [100 - (winnerId === match.warrior1Id ? hp1 : hp2), 100 - (winnerId === match.warrior1Id ? hp2 : hp1)];
+  match.completed = true;
+  
+  const winner = getWarriorById(winnerId);
+  const loser = getWarriorById(loserId);
+  
+  addLog(`🏆 ${winner.name} 获胜！晋级下一轮！(${match.scores[0]}-${match.scores[1]})`);
+  
+  // 显示结果
+  showResultOverlay(winner, loser, match.scores);
+  
+  // 更新对阵表
+  renderBracket();
+  updateStats();
+  
+  // 推进到下一场
+  matchInRoundIndex++;
+  
+  // 暂停2秒后自动继续
+  setTimeout(() => {
+    document.getElementById('resultOverlay').classList.add('hidden');
+    advanceToNextMatch();
+  }, 2500 / gameSpeed);
+}
+
+function showResultOverlay(winner, loser, scores) {
+  const overlay = document.getElementById('resultOverlay');
+  overlay.classList.remove('hidden');
+  document.getElementById('resultWinner').textContent = '🏆 ' + winner.name + ' 获胜！';
+  const cm = getCurrentMatch();
+  const winnerIdx = (cm && winner.id === cm.warrior1Id) ? 0 : 1;
+  const remainingHp = 100 - scores[winnerIdx];
+  document.getElementById('resultDetail').textContent =
+    winner.name + '(剩余' + remainingHp + 'HP) 击败 ' + loser.name;
+}
+
+function onTournamentComplete() {
+  tournamentCompleted = true;
+  isBattleRunning = false;
+  clearInterval(battleInterval);
+  
+  // 最后一轮决赛的胜者
+  const finalMatch = allMatches[4][0];
+  const champion = getWarriorById(finalMatch.winnerId);
+  
+  document.getElementById('btnStart').disabled = true;
+  document.getElementById('btnSkip').disabled = true;
+  document.getElementById('roundInfo').textContent = '—— 锦标赛结束 ——';
+  document.getElementById('timerDisplay').textContent = '🏆';
+  document.getElementById('timerDisplay').classList.remove('urgent');
+  document.getElementById('resultOverlay').classList.add('hidden');
+  
+  renderBracket();
+  updateStats();
+  
+  addLog(`👑 ${champion.name} 获得天下第一武道会总冠军！`);
+  
+  // 显示冠军
+  setTimeout(() => {
+    showChampion(champion);
+  }, 800);
+}
+
+function showChampion(champion) {
+  const overlay = document.getElementById('championOverlay');
+  overlay.classList.remove('hidden');
+  document.getElementById('championAvatar').textContent = champion.avatar;
+  document.getElementById('championName').textContent = champion.name;
+  document.getElementById('championSubtitle').textContent = champion.title + ' · 天下第一武将';
+}
+
+function skipMatch() {
+  if (!isBattleRunning) return;
+  // 快速计算比赛结果
+  clearInterval(battleInterval);
+  battleInterval = null;
+  
+  // 模拟整场比赛
+  let h1 = hp1, h2 = hp2;
+  let timeLeft = battleTimeLeft;
+  let cd1 = atkCooldown1, cd2 = atkCooldown2;
+  
+  while (timeLeft > 0 && h1 > 0 && h2 > 0) {
+    const step = 200;
+    timeLeft -= step / 1000;
+    cd1 -= step;
+    cd2 -= step;
+    
+    if (cd1 <= 0 && h1 > 0 && h2 > 0) {
+      const dmg = Math.floor(Math.random() * 10) + 1;
+      h2 = Math.max(0, h2 - dmg);
+      cd1 = 600 + Math.random() * 800;
+    }
+    if (cd2 <= 0 && h2 > 0 && h1 > 0) {
+      const dmg = Math.floor(Math.random() * 10) + 1;
+      h1 = Math.max(0, h1 - dmg);
+      cd2 = 600 + Math.random() * 800;
+    }
+  }
+  
+  hp1 = h1;
+  hp2 = h2;
+  battleTimeLeft = 0;
+  
+  // 更新UI
+  document.getElementById('hpBar1').style.width = hp1 + '%';
+  document.getElementById('hpText1').textContent = hp1 + ' / 100';
+  document.getElementById('hpBar2').style.width = hp2 + '%';
+  document.getElementById('hpText2').textContent = hp2 + ' / 100';
+  document.getElementById('timerDisplay').textContent = '0:00';
+  
+  if (hp1 < 30) document.getElementById('hpBar1').style.background = 'linear-gradient(90deg, #f44336, #ff7961)';
+  else if (hp1 < 60) document.getElementById('hpBar1').style.background = 'linear-gradient(90deg, #ff9800, #ffb74d)';
+  if (hp2 < 30) document.getElementById('hpBar2').style.background = 'linear-gradient(90deg, #f44336, #ff7961)';
+  else if (hp2 < 60) document.getElementById('hpBar2').style.background = 'linear-gradient(90deg, #ff9800, #ffb74d)';
+  
+  addLog('⏩ 跳过比赛，直接显示结果');
+  endMatch();
+}
+
+function setSpeed(speed) {
+  gameSpeed = speed;
+  document.getElementById('statSpeed').textContent = speed + 'x';
+  
+  // 更新速度按钮
+  document.querySelectorAll('.speed-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.speed) === speed);
+  });
+  
+  // 如果正在战斗中，重新调整tick间隔
+  if (isBattleRunning && battleInterval) {
+    clearInterval(battleInterval);
+    const tickInterval = Math.max(50, Math.floor(200 / gameSpeed));
+    const startTime = Date.now() - (60000 / gameSpeed - battleTimeLeft * 1000 / gameSpeed);
+    
+    battleInterval = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      battleTimeLeft = Math.max(0, 60 - Math.floor(elapsed * gameSpeed / 1000));
+      
+      const mins = Math.floor(battleTimeLeft / 60);
+      const secs = battleTimeLeft % 60;
+      document.getElementById('timerDisplay').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+      if (battleTimeLeft <= 10) {
+        document.getElementById('timerDisplay').classList.add('urgent');
+      } else {
+        document.getElementById('timerDisplay').classList.remove('urgent');
+      }
+      
+      atkCooldown1 -= 200;
+      atkCooldown2 -= 200;
+      
+      if (atkCooldown1 <= 0 && hp1 > 0 && hp2 > 0) {
+        performAttack(1);
+        atkCooldown1 = 600 + Math.random() * 800;
+      }
+      if (atkCooldown2 <= 0 && hp2 > 0 && hp1 > 0) {
+        performAttack(2);
+        atkCooldown2 = 600 + Math.random() * 800;
+      }
+      
+      if (hp1 <= 0 || hp2 <= 0 || battleTimeLeft <= 0) {
+        endMatch();
+      }
+    }, tickInterval);
+  }
+}
+
+function resetTournament() {
+  clearInterval(battleInterval);
+  battleInterval = null;
+  isBattleRunning = false;
+  tournamentCompleted = false;
+  gameSpeed = 1;
+  
+  document.getElementById('championOverlay').classList.add('hidden');
+  document.getElementById('resultOverlay').classList.add('hidden');
+  document.getElementById('statSpeed').textContent = '1x';
+  document.querySelectorAll('.speed-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.speed) === 1);
+  });
+  
+  initTournament();
+}
+
+function resetBattleUI() {
+  document.getElementById('avatar1').textContent = '?';
+  document.getElementById('name1').textContent = '——';
+  document.getElementById('title1').textContent = '';
+  document.getElementById('hpBar1').style.width = '100%';
+  document.getElementById('hpBar1').style.background = 'linear-gradient(90deg, #e53935, #ff6f60)';
+  document.getElementById('hpText1').textContent = '100 / 100';
+  
+  document.getElementById('avatar2').textContent = '?';
+  document.getElementById('name2').textContent = '——';
+  document.getElementById('title2').textContent = '';
+  document.getElementById('hpBar2').style.width = '100%';
+  document.getElementById('hpBar2').style.background = 'linear-gradient(90deg, #1e88e5, #42a5f5)';
+  document.getElementById('hpText2').textContent = '100 / 100';
+  
+  document.getElementById('timerDisplay').textContent = '1:00';
+  document.getElementById('timerDisplay').classList.remove('urgent');
+  document.getElementById('skillDisplay').classList.remove('show');
+  document.getElementById('skillDisplay').textContent = '';
+  document.getElementById('resultOverlay').classList.add('hidden');
+}
+
+function updateStats() {
+  document.getElementById('statRound').textContent = 
+    currentRoundIndex < ROUND_NAMES.length ? ROUND_NAMES[currentRoundIndex] : '已结束';
+  
+  let completedCount = 0;
+  for (let round of allMatches) {
+    for (let m of round) {
+      if (m.completed) completedCount++;
+    }
+  }
+  document.getElementById('statCompleted').textContent = completedCount + ' / 31';
+  
+  const cm = getCurrentMatch();
+  if (cm && cm.warrior1Id && cm.warrior2Id) {
+    const w1 = getWarriorById(cm.warrior1Id);
+    const w2 = getWarriorById(cm.warrior2Id);
+    document.getElementById('statMatch').textContent = w1.name + ' VS ' + w2.name;
+  } else {
+    document.getElementById('statMatch').textContent = '-';
+  }
+}
+
+function addLog(msg) {
+  logEntries.push(msg);
+  if (logEntries.length > 100) logEntries.shift();
+  
+  const logList = document.getElementById('logList');
+  const item = document.createElement('div');
+  item.className = 'log-item';
+  if (msg.startsWith('🏆') || msg.startsWith('👑')) item.className += ' highlight';
+  item.textContent = msg;
+  logList.prepend(item);
+  
+  // 限制显示条目
+  while (logList.children.length > 50) {
+    logList.removeChild(logList.lastChild);
+  }
+}
+
+// ==================== 启动 ====================
+initTournament();
+document.getElementById('statSpeed').textContent = '1x';
+document.querySelector('.speed-btn[data-speed="1"]').classList.add('active');
+</script>
+</body>
+</html>
